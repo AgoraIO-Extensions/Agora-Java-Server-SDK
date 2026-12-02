@@ -2,6 +2,7 @@ package io.agora.rtc.example.common;
 
 import io.agora.rtc.example.basic.AIReceiverSendPcmTest;
 import io.agora.rtc.example.basic.ExternalAudioProcessorTest;
+import io.agora.rtc.example.basic.LocalAccessPointTest;
 import io.agora.rtc.example.basic.LoopConnSendPcmTest;
 import io.agora.rtc.example.basic.ReceiverPcmDirectSendTest;
 import io.agora.rtc.example.basic.ReceiverPcmH264Test;
@@ -142,6 +143,10 @@ public class TaskLauncher {
                 test.start();
             } else if (taskName.equals("ExternalAudioProcessorTest")) {
                 ExternalAudioProcessorTest test = new ExternalAudioProcessorTest();
+                test.setForceExit(forceExit);
+                test.start();
+            } else if (taskName.equals("LocalAccessPointTest")) {
+                LocalAccessPointTest test = new LocalAccessPointTest();
                 test.setForceExit(forceExit);
                 test.start();
             } else if (taskName.equals("LoopConnSendPcmTest")) {

@@ -20,28 +20,36 @@ mvn archetype:generate -DgroupId=io.agora -DartifactId=example -DarchetypeArtifa
 
 ## 设置和安装
 
-1. 解压 Agora SDK JAR 文件：
+1. 从 README 中的 CDN 地址下载 SDK ZIP，把 `sdk/agora-sdk.jar` 和 `sdk/agora-sdk-javadoc.jar` 复制到 `Examples-Mvn/libs/`。在 `Examples-Mvn` 目录中解压 JNI 库：
 
-   ```
-   jar xvf agora-sdk.jar
+   ```bash
+   (cd libs && jar xf agora-sdk.jar native/)
    ```
 
 2. 将本地 JAR 安装到 Maven 本地仓库：
 
    ```
-   mvn install:install-file -Dfile=libs/agora-sdk.jar -DgroupId=io.agora.rtc -DartifactId=linux-java-sdk -Dversion=4.4.32.100 -Dpackaging=jar
+   mvn install:install-file -Dfile=libs/agora-sdk.jar -DgroupId=io.agora.rtc -DartifactId=linux-java-sdk -Dversion=4.4.32.204 -Dpackaging=jar
    ```
+
+   使用 aarch64 SDK 包时，将版本号替换为 `4.4.32.204-aarch64`。
 
    如果要同时安装 javadoc，可以使用以下命令（需要先准备 javadoc jar 文件）：
 
    ```
-   mvn install:install-file -Dfile=libs/agora-sdk.jar -DgroupId=io.agora.rtc -DartifactId=linux-java-sdk -Dversion=4.4.32.100 -Dpackaging=jar -Djavadoc=libs/agora-sdk-javadoc.jar
+   mvn install:install-file -Dfile=libs/agora-sdk.jar -DgroupId=io.agora.rtc -DartifactId=linux-java-sdk -Dversion=4.4.32.204 -Dpackaging=jar -Djavadoc=libs/agora-sdk-javadoc.jar
    ```
 
 3. 构建项目：
 
    ```
    mvn clean package
+   ```
+
+   aarch64/arm64 环境使用：
+
+   ```
+   mvn clean package -Dagora.sdk.version=4.4.32.204-aarch64
    ```
 
 ## 运行应用
@@ -51,9 +59,11 @@ mvn archetype:generate -DgroupId=io.agora -DartifactId=example -DarchetypeArtifa
 在项目根目录下创建 `.keys` 文件，并添加以下内容：
 
 ```
-appId=XXX
-token=XXX
+APP_ID=XXX
+TOKEN=XXX
 ```
+
+验证私有接入点时，在本地填写 `LocalAccessPointTest` 类顶部的配置，再执行 `./build.sh cli LocalAccessPointTest`。
 
 ### 本地 jar 运行
 

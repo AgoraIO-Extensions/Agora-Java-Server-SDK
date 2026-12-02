@@ -141,7 +141,7 @@ public class ServerController implements DisposableBean, ApplicationContextAware
         taskExecutorService.execute(() -> {
             try {
                 // Use TaskLauncher to start the basic task
-                boolean success = TaskLauncher.startBasicTask(taskName);
+                boolean success = TaskLauncher.startBasicTask(taskName, false);
                 if (!success) {
                     sendSseEvent("Failed to start basic task: " + taskName);
                 }
