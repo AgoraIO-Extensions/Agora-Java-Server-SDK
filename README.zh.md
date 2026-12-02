@@ -66,6 +66,7 @@
       - [3. 参数说明 (SendExternalAudioParameters)](#3-参数说明-sendexternalaudioparameters)
       - [4. 接入示例](#4-接入示例)
   - [更新日志](#更新日志)
+    - [v4.4.32.204 (2026-12-02)](#v4432204-2026-12-02)
     - [v4.4.32.203 (2026-06-04)](#v4432203-2026-06-04)
     - [v4.4.32.202 (2026-01-05)](#v4432202-2026-01-05)
     - [v4.4.32.201 (2025-12-18)](#v4432201-2025-12-18)
@@ -86,7 +87,7 @@
 
 ## 简介
 
-Agora Linux Server Java SDK (v4.4.32.203) 为您提供了强大的实时音视频通信能力，可无缝集成到 Linux 服务器端 Java 应用程序中。借助此 SDK，您的服务器可以作为数据源或处理节点加入 Agora 频道，实时获取和处理音视频流，从而实现多种业务相关的其他高级功能。
+Agora Linux Server Java SDK (v4.4.32.204) 为您提供了强大的实时音视频通信能力，可无缝集成到 Linux 服务器端 Java 应用程序中。借助此 SDK，您的服务器可以作为数据源或处理节点加入 Agora 频道，实时获取和处理音视频流，从而实现多种业务相关的其他高级功能。
 
 > 注意：如果您是从 v4.4.32.100 之前的版本升级到 v4.4.32.100 及以后版本，请参考《[AIQoS 版本升级指南](./AIQoS_Upgrade_Guide.md)》完成必要的 API 适配与集成变更。
 
@@ -112,17 +113,28 @@ Agora Linux Server Java SDK (v4.4.32.203) 为您提供了强大的实时音视�
 
 ### Maven 下载
 
+4.4.32.204 可以从 Agora Maven 仓库下载。在项目的 `pom.xml` 中添加仓库和依赖。
+
+```xml
+<repositories>
+    <repository>
+        <id>agora-maven</id>
+        <url>https://download.agora.io/maven/</url>
+    </repository>
+</repositories>
+```
+
 ```xml
 <dependency>
     <groupId>io.agora.rtc</groupId>
     <artifactId>linux-java-sdk</artifactId>
-    <version>4.4.32.203</version>
+    <version>4.4.32.204</version>
 </dependency>
 ```
 
 ### CDN 下载
 
-[Agora-Linux-Java-SDK-v4.4.32.203-x86_64-1123257-ec6de77725-20260420_162652](https://download.agora.io/sdk/release/Agora-Linux-Java-SDK-v4.4.32.203-x86_64-1123257-ec6de77725-20260420_162652.zip)
+`https://download.agora.io/sdk/release/Agora-Linux-Java-SDK-v4.4.32.204-x86_64-1123257-25dc3ba9f2-20261202_144633.zip`
 
 ## 集成 SDK
 
@@ -134,14 +146,14 @@ Maven 集成是最简单的方式，可以自动管理 Java 依赖关系。
 
 #### 1.1 添加 Maven 依赖
 
-在项目的 `pom.xml` 文件中添加以下依赖：
+在项目的 `pom.xml` 文件中添加「Maven 下载」所示的 Agora Maven 仓库和以下依赖。
 
 ```xml
 <!-- x86_64 平台 -->
 <dependency>
     <groupId>io.agora.rtc</groupId>
     <artifactId>linux-java-sdk</artifactId>
-    <version>4.4.32.203</version>
+    <version>4.4.32.204</version>
 </dependency>
 ```
 
@@ -176,7 +188,7 @@ mvn install:install-file \
   -Dfile=sdk/agora-sdk.jar \
   -DgroupId=io.agora.rtc \
   -DartifactId=linux-java-sdk \
-  -Dversion=4.4.32.203 \
+  -Dversion=4.4.32.204 \
   -Dpackaging=jar \
   -DgeneratePom=true
 ```
@@ -188,7 +200,7 @@ mvn install:install-file \
   -Dfile=sdk/agora-sdk.jar \
   -DgroupId=io.agora.rtc \
   -DartifactId=linux-java-sdk \
-  -Dversion=4.4.32.203 \
+  -Dversion=4.4.32.204 \
   -Dpackaging=jar \
   -DgeneratePom=true \
   -Djavadoc=sdk/agora-sdk-javadoc.jar
@@ -200,7 +212,7 @@ mvn install:install-file \
 <dependency>
     <groupId>io.agora.rtc</groupId>
     <artifactId>linux-java-sdk</artifactId>
-    <version>4.4.32.203</version>
+    <version>4.4.32.204</version>
 </dependency>
 ```
 
@@ -249,7 +261,7 @@ Agora Linux Server Java SDK 依赖于底层的 C++ 原生库（`.so` 文件）�
     jar xvf agora-sdk.jar
 
     # 如果使用 Maven 集成方式，JAR 文件在 Maven 缓存中，例如：
-    # jar xvf ~/.m2/repository/io/agora/rtc/linux-java-sdk/4.4.32.203/linux-java-sdk-4.4.32.203.jar
+    # jar xvf ~/.m2/repository/io/agora/rtc/linux-java-sdk/4.4.32.204/linux-java-sdk-4.4.32.204.jar
     ```
 
 3.  提取后，`libs` 目录下会生成 `native/linux/x86_64` 子目录，其中包含所需的 `.so` 文件：
@@ -443,13 +455,13 @@ java -Djava.library.path=$LIB_PATH -cp "$CLASSPATH" $MAIN_CLASS
 4.1 步骤 1: 配置JAR包依赖
 您有两种方式来配置项目的JAR依赖：
 
-方式一：使用Maven中央仓库（推荐）
-如果您的项目可以直接从Maven中央仓库获取依赖，请确保 `pom.xml` 中配置了正确的版本号。
+方式一：使用 Agora Maven 仓库
+示例工程的 `pom.xml` 已配置 Agora Maven 仓库，可使用以下版本的依赖。
 ```xml
 <dependency>
     <groupId>io.agora.rtc</groupId>
     <artifactId>linux-java-sdk</artifactId>
-    <version>4.4.32.203</version>  <!-- 确保版本号与您需要使用的版本一致 -->
+    <version>4.4.32.204</version>  <!-- 确保版本号与您需要使用的版本一致 -->
 </dependency>
 ```
 
@@ -458,7 +470,7 @@ java -Djava.library.path=$LIB_PATH -cp "$CLASSPATH" $MAIN_CLASS
 
 1.  **放置SDK构件**: 将下载的SDK JAR包 (例如 `agora-sdk.jar`) 和对应的Javadoc包 (`agora-sdk-javadoc.jar`) 放置到 `Examples-Mvn/libs/` 目录下。
 
-2.  **安装至本地Maven仓库**: 在 `linux_server_java` 目录下，执行以下脚本。该脚本会将 `libs` 目录下的JAR文件作为Maven构件安装到您的本地仓库中（通常位于 `~/.m2/repository`）。
+2.  **安装至本地Maven仓库**: 在 `Examples-Mvn` 目录下，执行以下脚本。该脚本会将 `libs` 目录下的JAR文件作为Maven构件安装到您的本地仓库中（通常位于 `~/.m2/repository`）。
     ```bash
     ./build_install_local_maven.sh
     ```
@@ -468,7 +480,7 @@ java -Djava.library.path=$LIB_PATH -cp "$CLASSPATH" $MAIN_CLASS
 
 1.  **进入`libs`目录**:
     ```bash
-    cd linux_server_java/Examples-Mvn/libs/
+    cd Examples-Mvn/libs/
     ```
 
 2.  **从JAR包中解压原生库**:
@@ -1224,6 +1236,10 @@ publishConfig.setSendExternalAudioParameters(params);
 ```
 
 ## 更新日志
+
+### v4.4.32.204 (2026-12-02)
+
+- 新增 Service 级私有接入点配置及通过私有接入点进房的 Java 示例。
 
 ### v4.4.32.203 (2026-06-04)
 

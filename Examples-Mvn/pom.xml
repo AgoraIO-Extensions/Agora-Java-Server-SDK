@@ -20,6 +20,7 @@
 		<java.version>1.8</java.version>
 		<maven.compiler.source>1.8</maven.compiler.source>
 		<maven.compiler.target>1.8</maven.compiler.target>
+		<agora.sdk.version>4.4.32.204</agora.sdk.version>
 		<!-- <java.version>21</java.version>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target> -->
@@ -71,7 +72,7 @@
 		<dependency>
 			<groupId>io.agora.rtc</groupId>
 			<artifactId>linux-java-sdk</artifactId>
-			<version>4.4.32.100</version>
+			<version>${agora.sdk.version}</version>
 		</dependency>
 
 		<dependency>
@@ -88,6 +89,12 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-log4j2</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.13.2</version>
+			<scope>test</scope>
 		</dependency>
 
 	</dependencies>
@@ -145,6 +152,31 @@
 	</build>
 
 	<profiles>
+		<profile>
+			<id>server-sdk-jni-tests</id>
+			<activation>
+				<property>
+					<name>env.AGORA_JNI_LIBRARY_DIR</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-surefire-plugin</artifactId>
+						<configuration>
+							<argLine>-Djava.library.path="${env.AGORA_JNI_LIBRARY_DIR}"</argLine>
+							<systemPropertyVariables>
+								<agora.runJniTests>true</agora.runJniTests>
+							</systemPropertyVariables>
+							<environmentVariables>
+								<LD_LIBRARY_PATH>${env.AGORA_JNI_LIBRARY_DIR}</LD_LIBRARY_PATH>
+							</environmentVariables>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 		<!-- Profile for building native libraries -->
 		<profile>
 			<id>build-native</id>
@@ -271,6 +303,13 @@
 			<name>Central Repository</name>
 			<url>https://repo.maven.apache.org/maven2</url>
 			<layout>default</layout>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+		<repository>
+			<id>agora-maven</id>
+			<url>https://download.agora.io/maven/</url>
 			<snapshots>
 				<enabled>false</enabled>
 			</snapshots>

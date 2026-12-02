@@ -15,6 +15,47 @@
 
 set -e
 
+normalize_native_arch() {
+    case "$1" in
+    amd64 | x86_64)
+        echo "x86_64"
+        ;;
+    aarch64 | arm64)
+        echo "aarch64"
+        ;;
+    *)
+        echo "Error: Unsupported CPU architecture '$1'." >&2
+        return 1
+        ;;
+    esac
+}
+
+configure_native_library_path() {
+    local project_dir="$1"
+    local app_lib="$project_dir/libs/native/linux/$native_arch"
+    local third_party_lib="$project_dir/third_party"
+
+    if [ ! -f "$app_lib/libbinding.so" ]; then
+        echo "Error: Native library not found: $app_lib/libbinding.so" >&2
+        echo "Please build or extract the $native_arch SDK package first." >&2
+        return 1
+    fi
+
+    local native_library_path="$system_lib_dir:$app_lib"
+    if [ -d "$third_party_lib" ]; then
+        native_library_path="$native_library_path:$third_party_lib"
+    fi
+    if [ -n "${LD_LIBRARY_PATH:-}" ]; then
+        native_library_path="$LD_LIBRARY_PATH:$native_library_path"
+    fi
+
+    export LD_LIBRARY_PATH="$native_library_path"
+    echo "LD_LIBRARY_PATH = $LD_LIBRARY_PATH"
+}
+
+native_arch=$(normalize_native_arch "$(uname -m)")
+system_lib_dir="/usr/lib/${native_arch}-linux-gnu"
+
 # Initialize flags
 build_native=false
 build_ffmpeg=false
@@ -22,6 +63,13 @@ build_media=false
 enable_memleak=false
 action="compile"
 cli_config=""
+agora_sdk_version="${AGORA_SDK_VERSION:-}"
+if [ -z "$agora_sdk_version" ]; then
+    agora_sdk_version="4.4.32.204"
+    if [ "$native_arch" = "aarch64" ]; then
+        agora_sdk_version="${agora_sdk_version}-aarch64"
+    fi
+fi
 
 # Parse command line arguments
 while [[ $# -gt 0 ]]; do
@@ -78,8 +126,8 @@ setup_memleak_detection() {
     
     # Find tcmalloc library
     TCMALLOC_LIB=""
-    for lib_path in "/usr/lib/x86_64-linux-gnu/libtcmalloc.so" \
-                    "/usr/lib/x86_64-linux-gnu/libtcmalloc.so.4" \
+    for lib_path in "$system_lib_dir/libtcmalloc.so" \
+                    "$system_lib_dir/libtcmalloc.so.4" \
                     "/usr/lib/libtcmalloc.so" \
                     "/usr/local/lib/libtcmalloc.so"; do
         if [ -f "$lib_path" ]; then
@@ -93,8 +141,7 @@ setup_memleak_detection() {
         echo "Please install tcmalloc:"
         echo "   sudo apt-get install libgoogle-perftools-dev"
         echo ""
-        echo "After installation, tcmalloc will be available at:"
-        echo "   /usr/lib/x86_64-linux-gnu/libtcmalloc.so"
+        echo "After installation, tcmalloc should be available under $system_lib_dir."
         exit 1
     fi
     
@@ -243,16 +290,16 @@ echo "=== Start building ==="
 # Build native libraries if requested
 if [ "$build_native" = "true" ]; then
     echo "Building all native libraries..."
-    mvn clean package -Dbuild.native=true
+    mvn clean package -Dagora.sdk.version="$agora_sdk_version" -Dbuild.native=true
 elif [ "$build_ffmpeg" = "true" ]; then
     echo "Building FFmpeg utils..."
-    mvn clean package -Dbuild.ffmpeg=true
+    mvn clean package -Dagora.sdk.version="$agora_sdk_version" -Dbuild.ffmpeg=true
 elif [ "$build_media" = "true" ]; then
     echo "Building Media utils..."
-    mvn clean package -Dbuild.media=true
+    mvn clean package -Dagora.sdk.version="$agora_sdk_version" -Dbuild.media=true
 else
     echo "Building without native libraries..."
-    mvn clean package
+    mvn clean package -Dagora.sdk.version="$agora_sdk_version"
 fi
 
 # Check build result
@@ -283,8 +330,7 @@ if [ $? -eq 0 ]; then
         # Set environment variable and start application
         echo "Starting application..."
         echo "Setting LD_LIBRARY_PATH..."
-        export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:/usr/lib/x86_64-linux-gnu:libs/native/linux/x86_64:third_party"
-        echo "LD_LIBRARY_PATH = $LD_LIBRARY_PATH"
+        configure_native_library_path "$(pwd)"
 
         echo "Starting agora-example.jar on port 18080..."
         
@@ -310,20 +356,8 @@ if [ $? -eq 0 ]; then
             echo "No task specified, will run all basic test cases..."
         fi
 
-        # Get absolute paths
+        # Get absolute path
         PROJECT_DIR=$(pwd)
-        SYS_LIB="/usr/lib/x86_64-linux-gnu"
-        APP_LIB="$PROJECT_DIR/libs/native/linux/x86_64"
-        THIRD_PARTY_LIB="$PROJECT_DIR/third_party"
-        
-        # Check if library directories exist
-        if [ ! -d "$APP_LIB" ]; then
-            echo "Warning: Library directory not found: $APP_LIB"
-            echo "Please ensure native libraries are extracted or built."
-        fi
-        if [ ! -d "$THIRD_PARTY_LIB" ]; then
-            echo "Warning: Third party library directory not found: $THIRD_PARTY_LIB"
-        fi
 
         # Create logs directory if it doesn't exist
         LOGS_DIR="$PROJECT_DIR/logs/agora_logs"
@@ -333,8 +367,7 @@ if [ $? -eq 0 ]; then
         fi
 
         echo "Setting LD_LIBRARY_PATH..."
-        export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$SYS_LIB:$APP_LIB:$THIRD_PARTY_LIB"
-        echo "LD_LIBRARY_PATH = $LD_LIBRARY_PATH"
+        configure_native_library_path "$PROJECT_DIR"
         
         # Extract JAR if not already extracted to avoid Spring Boot Loader issues with native threads
         # Do this BEFORE enabling tcmalloc to avoid false positives from jar command
