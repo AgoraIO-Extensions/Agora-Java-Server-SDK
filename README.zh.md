@@ -113,7 +113,16 @@ Agora Linux Server Java SDK (v4.4.32.204) 为您提供了强大的实时音视�
 
 ### Maven 下载
 
-4.4.32.204 待发布到 Maven Central。请先下载下方的 SDK ZIP，并按本地 SDK 集成步骤将 JAR 安装到 Maven 本地仓库。
+4.4.32.204 可以从 Agora Maven 仓库下载。在项目的 `pom.xml` 中添加仓库和依赖。
+
+```xml
+<repositories>
+    <repository>
+        <id>agora-maven</id>
+        <url>https://download.agora.io/maven/</url>
+    </repository>
+</repositories>
+```
 
 ```xml
 <dependency>
@@ -137,7 +146,7 @@ Maven 集成是最简单的方式，可以自动管理 Java 依赖关系。
 
 #### 1.1 添加 Maven 依赖
 
-在项目的 `pom.xml` 文件中添加以下依赖：
+在项目的 `pom.xml` 文件中添加「Maven 下载」所示的 Agora Maven 仓库和以下依赖。
 
 ```xml
 <!-- x86_64 平台 -->
@@ -446,8 +455,8 @@ java -Djava.library.path=$LIB_PATH -cp "$CLASSPATH" $MAIN_CLASS
 4.1 步骤 1: 配置JAR包依赖
 您有两种方式来配置项目的JAR依赖：
 
-方式一：使用Maven中央仓库（推荐）
-如果您的项目可以直接从Maven中央仓库获取依赖，请确保 `pom.xml` 中配置了正确的版本号。
+方式一：使用 Agora Maven 仓库
+示例工程的 `pom.xml` 已配置 Agora Maven 仓库，可使用以下版本的依赖。
 ```xml
 <dependency>
     <groupId>io.agora.rtc</groupId>

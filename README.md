@@ -113,7 +113,16 @@ The Agora Linux Server Java SDK (v4.4.32.204) provides powerful real-time audio 
 
 ### Maven Download
 
-Maven Central publication for 4.4.32.204 is pending. Download the SDK ZIP below and install its JAR into your local Maven repository using the Local SDK Integration steps.
+Version 4.4.32.204 is available from the Agora Maven repository. Add the repository to your project's `pom.xml`, then add the dependency below.
+
+```xml
+<repositories>
+    <repository>
+        <id>agora-maven</id>
+        <url>https://download.agora.io/maven/</url>
+    </repository>
+</repositories>
+```
 
 ```xml
 <dependency>
@@ -137,7 +146,7 @@ Maven integration is the simplest method, automatically managing Java dependenci
 
 #### 1.1 Add Maven Dependency
 
-Add the following dependency to your project's `pom.xml` file:
+Add the Agora Maven repository from the Maven Download section and the following dependency to your project's `pom.xml` file:
 
 ```xml
 <!-- x86_64 platform -->
@@ -446,9 +455,9 @@ This project has integrated C++ code compilation functionality, which can automa
 
     You have two ways to configure the project's JAR dependency:
 
-    **Method 1: Using Maven Central Repository (Recommended)**
+    **Method 1: Using the Agora Maven Repository**
     
-    If your project can directly fetch dependencies from the Maven Central Repository, ensure that the correct version number is configured in `pom.xml`.
+    The example POM already includes the Agora Maven repository. Use the following SDK dependency.
     ```xml
     <dependency>
         <groupId>io.agora.rtc</groupId>

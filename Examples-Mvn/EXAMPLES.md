@@ -26,7 +26,7 @@ mvn archetype:generate -DgroupId=io.agora -DartifactId=example -DarchetypeArtifa
    (cd libs && jar xf agora-sdk.jar native/)
    ```
 
-2. 将本地 JAR 安装到 Maven 本地仓库：
+2. 示例工程已配置 Agora Maven 仓库（`https://download.agora.io/maven/`）以下载 4.4.32.204。需要使用本地 SDK JAR 时，也可以用以下命令安装到 Maven 本地仓库。
 
    ```
    mvn install:install-file -Dfile=libs/agora-sdk.jar -DgroupId=io.agora.rtc -DartifactId=linux-java-sdk -Dversion=4.4.32.204 -Dpackaging=jar
